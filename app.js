@@ -172,9 +172,9 @@
     main.innerHTML = `<section class="ask"><div class="wrap"><h1 class="vh">イヤホンを選ぶ</h1>
       <form class="say" aria-label="条件">
         <span class="ph">重視は${sel("use", "重視する音", Object.entries(USE))}で、</span>
-        <span class="ph">${sel("adv", "冒険度", Object.entries(ADV))}1本を。</span>
+        <span class="ph lead0">${sel("adv", "冒険度", Object.entries(ADV))}1本を。</span>
         <span class="ph">予算は${sel("need", "変換を含めるか", [["true", "変換込み"], ["false", "イヤホンだけ"]])}で</span>
-        <span class="ph">${sel("budget", "予算", BUDGETS.map((b) => [b, yen(b)]))}まで。</span>
+        <span class="ph lead0">${sel("budget", "予算", BUDGETS.map((b) => [b, yen(b)]))}まで。</span>
       </form></div></section><div id="result">${resultHTML()}</div>`;
   }
   function refreshPick(announce) {
