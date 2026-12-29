@@ -66,6 +66,7 @@ main:focus, #d-name:focus { outline: none; }
   border-bottom: 2px solid var(--accent);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.500l5 5 5-5' fill='none' stroke='%23ffc933' stroke-width='2'/%3E%3C/svg%3E") right 6px center/11px no-repeat;
 }
+.ph label:first-child select { margin-left: 0; padding-left: 0; }
 .say select:hover { background-color: rgb(255 255 255 / .1); }
 .say select:focus-visible { outline-color: var(--accent); }
 .say option { color: #0f2a2e; background: #fff; font-weight: 500; }
@@ -242,7 +243,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .cmp .hd a { font-size: 18px; } .cmp strong { font-size: 20px; } .cmp small { font-size: 13px; }
   .chart { max-width: 760px; } .band { grid-template-columns: 140px 1fr; } .bl { font-size: 14px; }
   .tools { grid-template-columns: 1fr auto auto; align-items: center; }
-  .rows li > a { grid-template-columns: minmax(190px, 1.1fr) minmax(0, 2.4fr) 84px 130px; align-items: center; gap: 0 24px; }
+  .rows li > a { grid-template-columns: minmax(190px, 1.1fr) minmax(0, 2.4fr) 92px 130px; align-items: center; gap: 0 24px; }
   .rows:not(.flat) .ds, .rows:not(.flat) .sc, .rows:not(.flat) .pr { grid-column: auto; grid-row: auto; }
   .rows:not(.flat) .sc:empty { display: block; }
   dialog { width: min(760px, 92vw); height: auto; max-height: 88dvh; margin: auto; border-radius: 20px; }

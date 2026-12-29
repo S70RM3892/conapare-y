@@ -199,7 +199,7 @@
       ["買う前に知ること", (x) => (x.ref ? NONE : esc(x.risk || x.why || "") || null)],
       ["向く人", N(T("good"))], ["向かない人", N(T("bad"))],
       ["仕組み", T("kind")],
-      ["レビュー集計", (x) => (x.score ? `<strong>${x.score.toFixed(1)}</strong><small>IEMRanking</small>` : null)],
+      ["レビュー集計", (x) => (x.score ? `<strong>${x.score.toFixed(1)}</strong><small>10点満点、IEMRanking</small>` : null)],
       ["端子", T("plug")], ["冒険度", (x) => ADVN[x.adv]],
     ];
     const useful = rows.filter(([l, f]) => cols.some((c) => !c.item.ref && f(c.item) != null) || l === "値段");
@@ -245,7 +245,7 @@
     return `<p class="count">${xs.length}機種</p><ul class="rows">${xs.map((i) => { const o = best(i); return `<li><a href="#list/${i.id}">
       <span class="nm"><b>${esc(i.name)}</b><em class="tag v-${i.verdict}">${VERDICT[i.verdict]}</em></span>
       <span class="ds">${esc(i.light ? [i.feel, i.why].filter(Boolean).join("。") : i.feel)}</span>
-      <span class="sc">${i.score ? `集計 ${i.score.toFixed(1)}` : ""}</span>
+      <span class="sc">${i.score ? `評価 ${i.score.toFixed(1)}/10` : ""}</span>
       <span class="pr">${o ? `<b>${priceText(o)}</b><small>${day(o.seen)}</small>` : "<small>値段は未確認</small>"}</span></a></li>`; }).join("")}</ul>`;
   }
   function viewList() {
@@ -292,6 +292,7 @@
         <li>AliExpressの「よりどり」はKB02が3,750円、Red Lionが3,450円からになるが、3点買わないと送料が無料にならない。</li>
         <li>海外の専門店は、${L("https://hifigo.com/pages/track-order", "HiFiGo")}が50ドル以上で送料無料なので1本では不利。${L("https://keephifi.com/products/kbear-kb02", "KeepHiFiのKB02")}は売り切れだった。</li></ul>
       <h2>評価が割れている所</h2><ul class="plain">
+        <li>レビュー集計はIEMRankingの10点満点の値。レビュアーごとの甘さをならした点なので、4〜5点台でも悪い点ではない。</li>
         <li>IEMRankingの集計はRed Lion 5.2、竹III 4.6、Castor 4.3。両方を採点した7人のうち6人が、竹IIIよりRed Lionを上にした。</li>
         <li>Super* Reviewは逆で、竹IIIとGATEが星4、Red Lionが星3。</li></ul>
       <h2>確かめられていないこと</h2><ul class="plain">
