@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { items, adapters, USE_ORDER } = window.DATA;
+  const { items, adapters, USE_ORDER, TYPES } = window.DATA;
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
   const adById = Object.fromEntries(adapters.map((a) => [a.id, a]));
   const $ = (s, el = document) => el.querySelector(s);
@@ -26,10 +26,10 @@
   const ext = (url, text, cls = "") => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}<span class="vh">（別タブで開く）</span></a>`;
   const shopLabel = (o) => (/kakaku\.com/.test(o.url || "") ? "価格.com" : o.shop);
 
-  const shortName = (x) => x.name.replace(/^(KBEAR|KZ|TANGZU|MOONDROP|TRUTHEAR|TANCHJIM|KEFINE|CVJ|GK) /, "");
+  const shortName = (x) => x.name.replace(/^(KBEAR|KZ|TANGZU|MOONDROP|TRUTHEAR|TANCHJIM|KEFINE|CVJ|GK|CCA|CCZ|DUNU|TWISTURA|Celest|PULA|NICEHCK|HZSOUND|TINHIFI) /, "");
 
   // ---- 状態 ----
-  const S = { use: "all", adv: 2, budget: 6500, need: true, q: "", show: "buy", sort: "rec", cmp: [null, null, null] };
+  const S = { use: "all", adv: 2, budget: 6500, need: true, q: "", show: "buy", type: "", sort: "rec", cmp: [null, null, null] };
   try {
     const c = JSON.parse(localStorage.getItem("cmp"));
     S.cmp = Array.isArray(c) && c.length === 3 ? c.map((id) => (byId[id] && !byId[id].ref ? id : null)) : ["kb02", "redlion", null];
@@ -236,12 +236,13 @@
     const rank = { pick: 0, ok: 1, skip: 2, same: 3, over: 4 };
     const xs = items.filter((i) => !i.ref
       && (S.show === "all" || (S.show === "buy") === (i.verdict === "pick" || i.verdict === "ok"))
+      && (!S.type || TYPES[S.type][1].includes(i.id))
       && (!q || [i.name, i.full, i.kind, i.feel, i.why, i.plug].join(" ").toLowerCase().includes(q)));
     const p = (i) => best(i)?.price ?? Infinity;
     if (S.sort === "price") xs.sort((a, b) => p(a) - p(b));
     else if (S.sort === "score") xs.sort((a, b) => (b.score || 0) - (a.score || 0));
     else xs.sort((a, b) => rank[a.verdict] - rank[b.verdict]);
-    if (!xs.length) return `<p class="notice">合う機種がない。言葉を短くするか、「全部」に切り替える。</p>`;
+    if (!xs.length) return `<p class="notice">合う機種がない。言葉を短くするか、種類を「すべて」に、表示を「全部」に切り替える。</p>`;
     return `<p class="count">${xs.length}機種</p><ul class="rows">${xs.map((i) => { const o = best(i); return `<li><a href="#list/${i.id}">
       <span class="nm"><b>${esc(i.name)}</b><em class="tag v-${i.verdict}">${VERDICT[i.verdict]}</em></span>
       <span class="ds">${esc(i.light ? [i.feel, i.why].filter(Boolean).join("。") : i.feel)}</span>
@@ -252,9 +253,10 @@
     main.innerHTML = `<div class="wrap page"><h1>一覧</h1>
       <div class="tools"><input type="search" id="q" placeholder="機種名、USB-C、平面駆動など" aria-label="機種を探す" value="${esc(S.q)}">
       <div class="seg" role="group" aria-label="表示する機種">${Object.entries(SHOW).map(([k, v]) => `<button type="button" data-show="${k}" aria-pressed="${S.show === k}">${v}</button>`).join("")}</div>
+      <label class="sort"><span>種類</span><select id="type"><option value="">すべて</option>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></label>
       <label class="sort"><span>並べ方</span><select id="sort"><option value="rec">勧める順</option><option value="price">安い順</option><option value="score">レビュー集計順</option></select></label></div>
       <div id="rows">${listRows()}</div></div>`;
-    $("#sort").value = S.sort;
+    $("#sort").value = S.sort; $("#type").value = S.type;
   }
 
   // ---- 変換 ----
@@ -265,9 +267,9 @@
       <h3>店ごとの値段</h3>${offersHTML(x)}
       <h3>使うとき</h3><ul class="plain">${x.more.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
       ${x.evidence.length ? `<h3>根拠</h3>${evidenceHTML(x)}` : ""}</section>`;
-    main.innerHTML = `<div class="wrap page"><h1>変換</h1><p class="lead">USB-Cしかないスマホに、3.5mmのイヤホンをつなぐ部品。迷ったらJA11。</p>
+    main.innerHTML = `<div class="wrap page"><h1>変換</h1><p class="lead">USB-Cしかないスマホに、3.5mmのイヤホンをつなぐ部品。迷ったらJA11。国内の店で安く買うならQlink-CかNK1 MAX。</p>
       <div class="two">${big(a)}${big(b)}</div>
-      <h2>選ばなかった変換</h2><ul class="rows flat">${rest.map((x) => { const o = best(x); return `<li><div><span class="nm"><b>${esc(x.name)}</b></span><span class="ds">${esc(x.risk)}出力は${esc(x.power)}、EQは${esc(x.eq)}。${x.evidence.map((e) => ext(e[2], e[1])).join("")}</span><span class="sc"></span><span class="pr"><b>${o.url ? ext(o.url, priceText(o)) : priceText(o)}</b><small>${day(o.seen)}</small></span></div></li>`; }).join("")}</ul></div>`;
+      <h2>ほかの変換</h2><ul class="rows flat">${rest.map((x) => { const o = best(x); return `<li><div><span class="nm"><b>${esc(x.name)}</b></span><span class="ds">${esc(x.risk)}出力は${esc(x.power)}、EQは${esc(x.eq)}。${x.evidence.map((e) => ext(e[2], e[1])).join("")}</span><span class="sc"></span><span class="pr"><b>${o.url ? ext(o.url, priceText(o)) : priceText(o)}</b><small>${day(o.seen)}</small></span></div></li>`; }).join("")}</ul></div>`;
   }
 
   // ---- 見方 ----
@@ -298,9 +300,10 @@
       <h2>確かめられていないこと</h2><ul class="plain">
         <li>Red Lionの片側が鳴らなくなる報告の件数。</li>
         <li>GATEなど「送料は未確認」とした店の送料。</li>
+        <li>12月29日に足した機種の多くは、評価が1〜2か所ぶんしかない。海外の値段しか見つからない機種は「値段は未確認」にした。</li>
         <li>KZ PRXにKA11が合うかどうか。出力からの推測。</li></ul>
       <h2>主な出典</h2><ul class="plain">
-        <li>${L("https://www.iemranking.com/show/kz-castor", "IEMRanking")}、${L("https://www.scarbir.com", "Scarbir")}、${L("https://squig.link/?share=Tangzu_Waner_Red_Lion", "squig.link")}</li>
+        <li>${L("https://www.iemranking.com/show/kz-castor", "IEMRanking")}、${L("https://www.scarbir.com", "Scarbir")}、${L("https://bisonicr.ldblog.jp/", "bisonicr")}、${L("https://squig.link/?share=Tangzu_Waner_Red_Lion", "squig.link")}</li>
         <li>${L("https://hamham-audio.com/entry/kz-iem-recommend-2025-12", "KZ各機種の解説")}、${L("https://deathcoreweb.com/chinese-earphones/", "安い中華イヤホンの一覧")}</li></ul>
       <p class="mute">広告やアフィリエイトのリンクは入っていない。商品写真とロゴは使っていない。</p></div>`;
   }
@@ -384,6 +387,7 @@
     const t = e.target;
     if (t.dataset.key) { const k = t.dataset.key; S[k] = k === "need" ? t.value === "true" : k === "use" ? t.value : +t.value; refreshPick(true); }
     else if (t.id === "add" && t.value) { toggleCmp(t.value); viewCompare(); $("#add").focus(); }
+    else if (t.id === "type") { S.type = t.value; $("#rows").innerHTML = listRows(); live.textContent = $(".count")?.textContent || "0機種"; }
     else if (t.id === "sort") { S.sort = t.value; $("#rows").innerHTML = listRows(); }
   });
   document.addEventListener("input", (e) => { if (e.target.id === "q") { S.q = e.target.value; $("#rows").innerHTML = listRows(); } });

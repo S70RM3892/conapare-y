@@ -180,13 +180,14 @@ details[open] summary::before { content: "－"; }
 .x:hover { color: var(--ink); }
 
 /* 一覧 */
-.tools { display: grid; gap: 12px; margin: 16px 0 20px; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 20px; }
+.tools input, .tools .seg { grid-column: 1 / -1; }
 .tools input { width: 100%; font-size: 16px; }
 .seg { display: flex; background: var(--soft); border-radius: 10px; padding: 3px; }
 .seg button { flex: 1; min-height: 44px; border: 0; background: none; border-radius: 8px; font-weight: 600; font-size: 15px; white-space: nowrap; padding: 0 14px; color: var(--sub); }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(11 63 69 / .2); }
-.sort { display: flex; align-items: center; gap: 10px; }
-.sort select { flex: 1; font-size: 15px; }
+.sort { display: grid; gap: 4px; min-width: 0; }
+.sort select { width: 100%; min-width: 0; font-size: 15px; }
 .count { font-size: 14px; color: var(--sub); margin-bottom: 4px; }
 .rows { border-top: 1px solid var(--line); }
 .rows li { border-bottom: 1px solid var(--line); }
@@ -242,7 +243,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .cmp .lab { grid-column: auto; }
   .cmp .hd a { font-size: 18px; } .cmp strong { font-size: 20px; } .cmp small { font-size: 13px; }
   .chart { max-width: 760px; } .band { grid-template-columns: 140px 1fr; } .bl { font-size: 14px; }
-  .tools { grid-template-columns: 1fr auto auto; align-items: center; }
+  .tools { grid-template-columns: 1fr auto 210px 170px; align-items: end; } .tools input, .tools .seg { grid-column: auto; }
   .rows li > a { grid-template-columns: minmax(190px, 1.1fr) minmax(0, 2.4fr) 92px 130px; align-items: center; gap: 0 24px; }
   .rows:not(.flat) .ds, .rows:not(.flat) .sc, .rows:not(.flat) .pr { grid-column: auto; grid-row: auto; }
   .rows:not(.flat) .sc:empty { display: block; }
