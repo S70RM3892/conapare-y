@@ -265,7 +265,7 @@
       <h3>店ごとの値段</h3>${offersHTML(x)}
       <h3>使うとき</h3><ul class="plain">${x.more.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
       ${x.evidence.length ? `<h3>根拠</h3>${evidenceHTML(x)}` : ""}</section>`;
-    main.innerHTML = `<div class="wrap page"><h1>変換（USB-Cから3.5mm）</h1><p class="lead">イヤホン端子のないスマホに3.5mmの機種をつなぐ部品。迷ったらJA11。</p>
+    main.innerHTML = `<div class="wrap page"><h1>変換</h1><p class="lead">USB-Cしかないスマホに、3.5mmのイヤホンをつなぐ部品。迷ったらJA11。</p>
       <div class="two">${big(a)}${big(b)}</div>
       <h2>選ばなかった変換</h2><ul class="rows flat">${rest.map((x) => { const o = best(x); return `<li><div><span class="nm"><b>${esc(x.name)}</b></span><span class="ds">${esc(x.risk)}出力は${esc(x.power)}、EQは${esc(x.eq)}。${x.evidence.map((e) => ext(e[2], e[1])).join("")}</span><span class="sc"></span><span class="pr"><b>${o.url ? ext(o.url, priceText(o)) : priceText(o)}</b><small>${day(o.seen)}</small></span></div></li>`; }).join("")}</ul></div>`;
   }
