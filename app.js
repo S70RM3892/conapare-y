@@ -6,7 +6,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const main = $("#main"), dlg = $("#detail"), tip = $("#tip"), live = $("#live");
 
-  const USE = { all: "何でも", bass: "低音", voice: "声", game: "ゲーム", flat: "素直な音" };
+  const USE = { all: "特になし", bass: "低音", voice: "声", game: "ゲーム", flat: "素直な音" };
   const ADV = { 0: "定番の", 1: "少し変わった", 2: "挑戦的な" };
   const ADVN = { 0: "定番", 1: "少し変わり種", 2: "挑戦的" };
   const BUDGETS = [4000, 5000, 6500, 7500, 10000];
@@ -34,6 +34,7 @@
     const c = JSON.parse(localStorage.getItem("cmp"));
     S.cmp = Array.isArray(c) && c.length === 3 ? c.map((id) => (byId[id] && !byId[id].ref ? id : null)) : ["kb02", "redlion", null];
   } catch { S.cmp = ["kb02", "redlion", null]; }
+  const slotOf = (id) => S.cmp.indexOf(id) + 1 || 1; // 比較中の機種は、どの画面でも同じ色
   const saveCmp = () => { try { localStorage.setItem("cmp", JSON.stringify(S.cmp)); } catch { /* 保存できない環境では毎回初期値 */ } };
 
   // ---- 値段 ----
@@ -114,7 +115,7 @@
       const top = o === b && x.offers.length > 1;
       const meta = [day(o.seen) + (o.seen ? "に見た" : ""), o.ship === "in" ? "送料込み" : "送料は未確認", o.via].filter(Boolean).join("、");
       return `<li class="${top ? "best" : ""}">
-        <div class="ol"><b>${o.url ? ext(o.url, o.shop) : esc(o.shop)}</b>${top ? '<em class="tag on">最安</em>' : ""}${o.avoid ? '<em class="tag warn">勧めない</em>' : ""}<strong>${priceText(o)}</strong></div>
+        <div class="ol"><b>${o.url ? ext(o.url, shopLabel(o) === o.shop ? o.shop : `${o.shop}（価格.com経由）`) : esc(o.shop)}</b>${top ? '<em class="tag on">最安</em>' : ""}${o.avoid ? '<em class="tag warn">勧めない</em>' : ""}<strong>${priceText(o)}</strong></div>
         ${x.offers.length > 1 ? `<div class="bar" aria-hidden="true"><i style="width:${(o.price / max) * 100}%"></i></div>` : ""}
         <p>${esc(meta)}${o.note ? `。${esc(o.note)}` : ""}</p></li>`;
     }).join("")}</ul>${x.offersNote ? `<p class="mute">${esc(x.offersNote)}</p>` : ""}`;
@@ -147,7 +148,7 @@
       <section class="diff" aria-labelledby="r-diff">
         <h3 id="r-diff">KZ Castorとの違い</h3>
         <p>${esc(x.vs || "比べた感想は見つけられていない。")}</p>
-        ${x.fr ? bandsHTML([{ item: byId.castor }, { item: x, slot: 1 }]) : `<p class="mute">この機種の測定値は載せていない。違いはレビューをもとに書いた。</p>`}
+        ${x.fr ? bandsHTML([{ item: byId.castor }, { item: x, slot: slotOf(x.id) }]) : `<p class="mute">この機種の測定値は載せていない。違いはレビューをもとに書いた。</p>`}
         <h3>買う前に</h3>
         <p>${esc(x.risk)}</p>
         ${x.bad ? `<p><b>向かない人</b> ${esc(x.bad)}</p>` : ""}
@@ -170,7 +171,7 @@
   function viewPick() {
     main.innerHTML = `<section class="ask"><div class="wrap"><h1 class="vh">イヤホンを選ぶ</h1>
       <form class="say" aria-label="条件">
-        <span class="ph">${sel("use", "用途", Object.entries(USE).map(([k, v]) => [k, v]))}向きで、</span>
+        <span class="ph">重視は${sel("use", "重視する音", Object.entries(USE))}で、</span>
         <span class="ph">${sel("adv", "冒険度", Object.entries(ADV))}1本を。</span>
         <span class="ph">予算は${sel("need", "変換を含めるか", [["true", "変換込み"], ["false", "イヤホンだけ"]])}で</span>
         <span class="ph">${sel("budget", "予算", BUDGETS.map((b) => [b, yen(b)]))}まで。</span>
@@ -189,12 +190,14 @@
     const full = picked.length === 3;
     const cell = (v) => (v == null || v === "" ? '<span class="mute">未確認</span>' : v);
     const T = (k) => (x) => (x[k] ? esc(x[k]) : null);
+    const NONE = '<span class="mute" aria-hidden="true">–</span><span class="vh">基準機なので空欄</span>';
+    const N = (f) => (x) => (x.ref ? NONE : f(x));
     const rows = [
-      ["値段", (x) => { const o = best(x); return x.ref ? '<span class="mute">基準機</span>' : o ? `<strong>${priceText(o)}</strong><small>${esc(o.shop)}、${day(o.seen)}${o.ship === "in" ? "、送料込み" : "、送料未確認"}</small>` : null; }],
-      ["変換込みの合計", (x) => { if (x.ref) return '<span class="mute">基準機</span>'; if (!best(x) || x.light && !x.adapter) return null; const k = S.need; S.need = true; const c = cost(x); S.need = k; return `<strong>${yen(c.total)}</strong><small>${c.a ? esc(c.a.name) + "と合わせて" : "変換不要"}</small>`; }],
-      ["音", T("feel")], ["Castorとの違い", (x) => (x.ref ? '<span class="mute">基準機</span>' : T("vs")(x))],
-      ["買う前に知ること", (x) => (x.ref ? '<span class="mute">基準機</span>' : esc(x.risk || x.why || "") || null)],
-      ["向く人", T("good")], ["向かない人", T("bad")],
+      ["値段", (x) => { const o = best(x); return x.ref ? NONE : o ? `<strong>${priceText(o)}</strong><small>${esc(o.shop)}、${day(o.seen)}${o.ship === "in" ? "、送料込み" : "、送料未確認"}</small>` : null; }],
+      ["変換込みの合計", (x) => { if (x.ref) return NONE; if (!best(x) || x.light && !x.adapter) return null; const k = S.need; S.need = true; const c = cost(x); S.need = k; return `<strong>${yen(c.total)}</strong><small>${c.a ? esc(c.a.name) + "と合わせて" : "変換不要"}</small>`; }],
+      ["音", T("feel")], ["Castorとの違い", (x) => (x.ref ? NONE : T("vs")(x))],
+      ["買う前に知ること", (x) => (x.ref ? NONE : esc(x.risk || x.why || "") || null)],
+      ["向く人", N(T("good"))], ["向かない人", N(T("bad"))],
       ["仕組み", T("kind")],
       ["レビュー集計", (x) => (x.score ? `<strong>${x.score.toFixed(1)}</strong><small>IEMRanking</small>` : null)],
       ["端子", T("plug")], ["冒険度", (x) => ADVN[x.adv]],
@@ -316,7 +319,7 @@
       ${x.note ? sec("補足", p(x.note)) : ""}
       </div><div>
       ${x.ref ? "" : sec("店ごとの値段", offersHTML(x))}
-      ${x.fr && !x.ref ? sec("測定", bandsHTML([{ item: byId.castor }, { item: x, slot: 1 }])) : ""}
+      ${x.fr && !x.ref ? sec("測定", bandsHTML([{ item: byId.castor }, { item: x, slot: slotOf(x.id) }])) : ""}
       ${sec("根拠", evidenceHTML(x))}
       </div></div>
       ${x.ref ? "" : `<div class="df">${cmpBtn(x.id)}<a class="btn" href="#compare">比べる画面へ</a></div>`}`;
